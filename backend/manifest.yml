@@ -1,0 +1,70 @@
+name: FlavorFinds
+description: A platform to discover and share amazing recipes.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - { name: email, type: email }
+      - { name: role, type: choice, options: { values: [chef, admin], default: chef } }
+    policies:
+      create:
+        - access: admin
+      read:
+        - { access: restricted, allow: User, condition: self }
+        - access: admin
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - access: admin
+      signup:
+        - access: public
+
+  Recipe:
+    properties:
+      - { name: title, type: string }
+      - { name: description, type: text }
+      - { name: ingredients, type: text }
+      - { name: instructions, type: text }
+      - { name: prepTime, type: number, options: { label: 'Prep Time (minutes)' } }
+      - { name: cookTime, type: number, options: { label: 'Cook Time (minutes)' } }
+      - { name: servings, type: number }
+      - { name: photo, type: image, options: { sizes: { thumbnail: { width: 400, height: 400 }, large: { width: 1024, height: 1024 } } } }
+    belongsTo:
+      - { name: author, entity: User }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - access: public
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - { access: restricted, allow: User, condition: self }
+
+  Review:
+    properties:
+      - { name: rating, type: number, options: { min: 1, max: 5 } }
+      - { name: comment, type: text }
+    belongsTo:
+      - { name: reviewer, entity: User }
+      - { name: recipe, entity: Recipe }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - access: public
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - { access: restricted, allow: User, condition: self }
+
+
+# Health check endpoint for connection testing
+endpoints:
+  health:
+    path: /api/health
+    method: GET
+    policies: []
+    handler: healthCheck
